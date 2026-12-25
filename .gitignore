@@ -1,0 +1,8 @@
+.env
+.env.*
+*.test
+*.exe
+*.out
+.DS_Store
+__pycache__/
+*.log

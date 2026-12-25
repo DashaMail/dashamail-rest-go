@@ -1,0 +1,30 @@
+name: DashaMail Go SDK
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ['1.21.x', stable]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - run: go vet ./...
+      - if: matrix.os != 'macos-latest' || matrix.go != '1.21.x'
+        run: go test -count=1 ./...
+      - if: matrix.os == 'macos-latest' && matrix.go == '1.21.x'
+        run: go test -count=1 -ldflags=-linkmode=external ./...
+      - run: go build ./...
+      - if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
+        run: go test -race -count=1 ./...
+      - if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
+        run: |
+          python3 scripts/generate.py --check
+          python3 scripts/audit.py
